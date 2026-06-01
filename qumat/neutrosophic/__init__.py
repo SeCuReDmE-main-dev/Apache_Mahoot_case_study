@@ -16,6 +16,22 @@
 #
 """Experimental local neutrosophic reference layer for QuMat study work."""
 
-from .reference import NeutroBit
+from .reference import (
+    NeutroBit,
+    NeutroGate,
+    NeutroHadamard,
+    NeutroPauliX,
+    NeutroPauliY,
+    NeutroPauliZ,
+    NeutroW,
+)
 
-__all__ = ["NeutroBit"]
+__all__ = [
+    "NeutroBit",
+    "NeutroGate",
+    "NeutroHadamard",
+    "NeutroPauliX",
+    "NeutroPauliY",
+    "NeutroPauliZ",
+    "NeutroW",
+]

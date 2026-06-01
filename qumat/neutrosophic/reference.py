@@ -72,3 +72,83 @@ class NeutroBit:
         bit = cls(*vector.tolist())
         return bit.normalize() if normalize else bit
 
+
+@dataclass(frozen=True)
+class NeutroGate:
+    """Named linear operator over the local 3-state carrier."""
+
+    name: str
+    matrix: np.ndarray
+
+    def __post_init__(self) -> None:
+        matrix = np.asarray(self.matrix, dtype=complex)
+        if matrix.shape != (3, 3):
+            raise ValueError(f"{self.name} must be a 3x3 matrix.")
+        object.__setattr__(self, "matrix", matrix)
+
+    def apply(self, bit: NeutroBit, normalize: bool = True) -> NeutroBit:
+        result = self.matrix @ bit.vector()
+        return NeutroBit.from_vector(result, normalize=normalize)
+
+
+SQRT_HALF = 1 / np.sqrt(2)
+
+NeutroPauliX = NeutroGate(
+    "X",
+    np.array(
+        [
+            [0, 1, 0],
+            [1, 0, 0],
+            [0, 0, 1],
+        ],
+        dtype=complex,
+    ),
+)
+
+NeutroPauliY = NeutroGate(
+    "Y",
+    np.array(
+        [
+            [1, 0, 0],
+            [0, 1j, 0],
+            [0, 0, 1],
+        ],
+        dtype=complex,
+    ),
+)
+
+NeutroPauliZ = NeutroGate(
+    "Z",
+    np.array(
+        [
+            [1, 0, 0],
+            [0, -1, 0],
+            [0, 0, -1],
+        ],
+        dtype=complex,
+    ),
+)
+
+NeutroW = NeutroGate(
+    "W",
+    np.array(
+        [
+            [SQRT_HALF, 0, 0],
+            [0, SQRT_HALF, 0],
+            [SQRT_HALF, SQRT_HALF, 1],
+        ],
+        dtype=complex,
+    ),
+)
+
+NeutroHadamard = NeutroGate(
+    "H",
+    np.array(
+        [
+            [SQRT_HALF, SQRT_HALF, 0],
+            [SQRT_HALF, -SQRT_HALF, 0],
+            [0, 0, 1],
+        ],
+        dtype=complex,
+    ),
+)

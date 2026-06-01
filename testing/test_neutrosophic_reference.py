@@ -24,6 +24,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from qumat.neutrosophic.reference import (
     NeutroBit,
+    NeutroHadamard,
+    NeutroPauliX,
+    NeutroPauliY,
+    NeutroPauliZ,
+    NeutroW,
 )
 
 
@@ -54,3 +59,71 @@ def test_qubit_projection_rejects_empty_projection_when_normalized():
 def test_neutrobit_from_vector_accepts_normalized_construction():
     bit = NeutroBit.from_vector([2, 0, 0], normalize=True)
     np.testing.assert_allclose(bit.vector(), np.array([1, 0, 0], dtype=complex))
+
+
+def test_pauli_x_maps_computational_basis_and_preserves_indeterminacy():
+    zero = NeutroBit(1, 0, 0)
+    one = NeutroBit(0, 1, 0)
+    indeterminate = NeutroBit(0, 0, 1)
+
+    np.testing.assert_allclose(NeutroPauliX.apply(zero).vector(), one.vector())
+    np.testing.assert_allclose(NeutroPauliX.apply(one).vector(), zero.vector())
+    np.testing.assert_allclose(
+        NeutroPauliX.apply(indeterminate).vector(),
+        indeterminate.vector(),
+    )
+
+
+def test_pauli_y_and_z_keep_expected_diagonal_form():
+    one = NeutroBit(0, 1, 0)
+    indeterminate = NeutroBit(0, 0, 1)
+
+    np.testing.assert_allclose(
+        NeutroPauliY.apply(one, normalize=False).vector(),
+        np.array([0, 1j, 0]),
+    )
+    np.testing.assert_allclose(
+        NeutroPauliZ.apply(indeterminate, normalize=False).vector(),
+        np.array([0, 0, -1]),
+    )
+
+
+def test_w_gate_preserves_basis_vector_norms_under_normalized_application():
+    for basis in (NeutroBit(1, 0, 0), NeutroBit(0, 1, 0), NeutroBit(0, 0, 1)):
+        transformed = NeutroW.apply(basis)
+        assert pytest.approx(transformed.norm_squared()) == 1.0
+
+
+def test_hadamard_matches_standard_qubit_subspace_when_gamma_is_zero():
+    zero = NeutroBit(1, 0, 0)
+    one = NeutroBit(0, 1, 0)
+    standard_h = np.array(
+        [
+            [1 / np.sqrt(2), 1 / np.sqrt(2)],
+            [1 / np.sqrt(2), -1 / np.sqrt(2)],
+        ],
+        dtype=complex,
+    )
+
+    zero_projected = NeutroHadamard.apply(zero).project_to_qubit_subspace()
+    one_projected = NeutroHadamard.apply(one).project_to_qubit_subspace()
+
+    np.testing.assert_allclose(
+        zero_projected,
+        standard_h @ np.array([1, 0], dtype=complex),
+    )
+    np.testing.assert_allclose(
+        one_projected,
+        standard_h @ np.array([0, 1], dtype=complex),
+    )
+
+
+def test_pauli_x_matches_standard_qubit_subspace_when_gamma_is_zero():
+    state = NeutroBit(1 / np.sqrt(2), 1 / np.sqrt(2), 0)
+    projected = NeutroPauliX.apply(state).project_to_qubit_subspace()
+    standard_x = np.array([[0, 1], [1, 0]], dtype=complex)
+    expected = standard_x @ np.array(
+        [1 / np.sqrt(2), 1 / np.sqrt(2)],
+        dtype=complex,
+    )
+    np.testing.assert_allclose(projected, expected)
