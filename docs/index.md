@@ -14,3 +14,12 @@ only exist for `qiskit`).
 
 You can also check out examples in the [examples](examples) directory. The 
 cool one is [quantum teleportation](examples/quantum_teleportation.py).
+
+## Research and RFC Notes
+
+For the phase-1 documentation foundation of the experimental neutrosophic
+operator-layer discussion, see:
+
+- [RFC: Experimental Neutrosophic Operator Layer for QuMat](rfcs/experimental_neutrosophic_operator_layer.md)
+- [Neutrosophic operator-layer bibliography](academic/neutrosophic_operator_layer_bibliography.md)
+- [Implementation-to-citation map](academic/implementation_to_citation_map.md)
