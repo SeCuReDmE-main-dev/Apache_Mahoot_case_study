@@ -24,6 +24,8 @@ The testing suite is run using pytest, which is installed by default using poetr
 pytest
 ```
 
+Additional local experimental tests may live here when they are explicitly isolated from production backend semantics. The `test_neutrosophic_reference.py` suite follows that rule: it validates a local three-state reference layer without asserting that current QuMat backends natively execute that carrier.
+
 ### How to add a test for a new backend
 In order to add *my-new-backend* to the testing suite:
 1.  Create a file `testing/my-new-backend_helpers.py`
