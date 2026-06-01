@@ -1,7 +1,8 @@
 # RFC: Experimental Neutrosophic Operator Layer for QuMat
 
-Status: phase-1 foundation draft  
-Related issue: [apache/mahout#1372](https://github.com/apache/mahout/issues/1372)
+Status: local 6-branch implementation synchronized  
+Related issue: [apache/mahout#1372](https://github.com/apache/mahout/issues/1372)  
+Public anchor PR: [apache/mahout#1373](https://github.com/apache/mahout/pull/1373)
 
 ## Context and Motivation
 
@@ -38,7 +39,7 @@ Without that, the following cannot be explored in a disciplined way:
 
 ## Proposed Direction
 
-The first increment should remain conservative and local-first.
+The implementation program remains conservative and local-first.
 
 Suggested shape:
 
@@ -54,6 +55,24 @@ Suggested shape:
 - a projection / comparison harness against standard QuMat qubit circuits where comparison is mathematically valid
 
 The first goal is observability and reference semantics, not backend replacement.
+
+## Current Delivery Shape
+
+The real delivery shape is:
+
+- one public upstream docs/RFC anchor PR:
+  - `apache/mahout#1373`
+- one public RFC discussion issue:
+  - `apache/mahout#1372`
+- six protected engineering branches in the local case-study repository:
+  - `docs/mahout-neutro-case-foundation`
+  - `feature/qumat-neutrobit-reference-kernel`
+  - `feature/qumat-neutro-gates-wxyz-h`
+  - `feature/qumat-fractal-carrier-df-df-ifractal`
+  - `feature/qumat-projection-comparison-harness`
+  - `docs/mahout-rfc-neutro-layer`
+
+No additional upstream implementation PRs are part of the intended public posture unless maintainers explicitly indicate interest in that direction.
 
 ## Why QuMat Is a Good Candidate
 
@@ -90,37 +109,97 @@ Those documents define what is:
 - local design extension
 - unsupported
 
-## Proposed Phased Implementation
+## Six Phases
 
-### Phase 1 - Reference kernel
+### Phase 1 - Documentation foundation
 
-Define a local reference-state kernel with:
+- RFC framing
+- bibliography
+- implementation-to-citation map
+- docs entrypoint links
 
-- carrier semantics
-- operator semantics
-- normalization rules
-- deterministic tests
+### Phase 2 - Reference kernel
 
-### Phase 2 - Gate family
+- `NeutroBit` carrier
+- normalization policy
+- measurement probabilities
+- qubit-subspace projection
 
-Add the first experimental operator family:
+Validation target:
 
-- `W`
-- `X`
-- `Y`
-- `Z`
-- `H`
+- kernel-only test suite passes
 
-### Phase 3 - Comparison harness
+### Phase 3 - Gate family
 
-Add a constrained comparison surface between:
+- `NeutroGate`
+- `NeutroW`
+- `NeutroPauliX`
+- `NeutroPauliY`
+- `NeutroPauliZ`
+- `NeutroHadamard`
 
-- standard QuMat qubit execution
-- projected behavior from the experimental reference carrier
+Validation target:
 
-### Phase 4 - Kernel and data-encoding fit analysis
+- algebraic gate tests pass
+- qubit-subspace compatibility checks pass when indeterminacy amplitude is absent
 
-Only after the reference layer is stable, evaluate whether the direction can connect conservatively to Mahout's kernel-method and data-encoding work.
+### Phase 4 - Fractal carrier observability
+
+- `compute_df`
+- `normalize_df`
+- `infer_i_fractal`
+
+Validation target:
+
+- `Df -> dF -> i_fractal` invariants pass
+- invalid-context tests prove `i_fractal` is derived, not primitive
+
+### Phase 5 - Projection and comparison harness
+
+- explicit comparison API between neutrobit projection and expected qubit-state behavior
+- experiment metadata:
+  - `carrier_type`
+  - `gate_family`
+  - `projection_mode`
+  - `measurement_mode`
+
+Validation target:
+
+- comparison tests pass where the mapping is mathematically valid
+
+### Phase 6 - RFC synchronization and pause gate
+
+- synchronize the RFC with the real local branch topology
+- record the current delivered state
+- hold the public Mahout surface at RFC/docs only until maintainer feedback arrives
+
+## Current Delivered State
+
+At this point, the local engineering program includes:
+
+- phase-2 kernel implementation
+- phase-3 gate-family implementation
+- phase-4 fractal-carrier observability implementation
+- phase-5 comparison harness implementation
+- passing local experimental tests for the full current reference layer
+
+The public Mahout-facing surface remains intentionally smaller:
+
+- one RFC issue
+- one docs-only PR
+- no open upstream implementation PRs beyond that docs anchor
+
+## Local Validation Snapshot
+
+The experimental local suite currently validates:
+
+- `NeutroBit` construction and normalization
+- measurement-probability summation
+- qubit-subspace projection behavior
+- `W/X/Y/Z/H` gate behavior
+- qubit-subspace compatibility checks
+- `Df -> dF -> i_fractal` invariants
+- projection comparison semantics
 
 ## Explicit Constraints
 
@@ -130,12 +209,7 @@ This RFC does not propose:
 - changing current production backend semantics
 - claiming native neutrobit execution on `qiskit`, `cirq`, or `amazon_braket`
 - replacing Mahout's current architecture with a new theory-first model
-
-## Open Questions
-
-1. Should a future public proposal stay strictly at the operator-abstraction level?
-2. Should the first comparison harness stay basis-state only?
-3. If kernel-method work becomes the strongest fit, should the operator layer remain purely experimental while only the encoding bridge is discussed publicly?
+- opening additional upstream implementation PRs before maintainer feedback
 
 ## Maintainer-Safe Ask
 
@@ -145,3 +219,5 @@ Would QuMat accept a narrowly scoped experimental operator-extension discussion 
 - local-reference-first
 - comparison-oriented before implementation-oriented
 - grounded in published academic sources
+
+Until that question is answered by maintainers, the implementation branches stay protected on the local case-study side and the public surface remains limited to the RFC issue and docs anchor PR.
