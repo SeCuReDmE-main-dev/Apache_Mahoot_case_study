@@ -17,6 +17,7 @@
 """Experimental local neutrosophic reference layer for QuMat study work."""
 
 from .reference import (
+    compare_qubit_projection,
     compute_df,
     infer_i_fractal,
     NeutroBit,
@@ -30,6 +31,7 @@ from .reference import (
 )
 
 __all__ = [
+    "compare_qubit_projection",
     "compute_df",
     "infer_i_fractal",
     "NeutroBit",

@@ -23,6 +23,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from qumat.neutrosophic.reference import (
+    compare_qubit_projection,
     compute_df,
     infer_i_fractal,
     NeutroBit,
@@ -177,3 +178,28 @@ def test_normalize_df_rejects_invalid_bounds_and_out_of_range_values():
         normalize_df(0.2, dmin=1.0, dmax=1.0)
     with pytest.raises(ValueError):
         normalize_df(1.2, dmin=0.0, dmax=1.0)
+
+
+def test_compare_qubit_projection_matches_hadamard_zero_state():
+    zero = NeutroBit(1, 0, 0)
+    transformed = NeutroHadamard.apply(zero)
+    comparison = compare_qubit_projection(
+        transformed,
+        expected_qubit_state=np.array([1 / np.sqrt(2), 1 / np.sqrt(2)], dtype=complex),
+        gate_family="H",
+    )
+    assert comparison["carrier_type"] == "neutrobit-reference"
+    assert comparison["gate_family"] == "H"
+    assert comparison["projection_mode"] == "normalized-qubit-subspace"
+    assert comparison["measurement_mode"] == "statevector-projection"
+    assert comparison["matches"] is True
+    assert pytest.approx(comparison["l2_distance"]) == 0.0
+
+
+def test_compare_qubit_projection_rejects_zero_expected_state():
+    with pytest.raises(ValueError):
+        compare_qubit_projection(
+            NeutroBit(1, 0, 0),
+            expected_qubit_state=np.array([0, 0], dtype=complex),
+            gate_family="X",
+        )

@@ -211,3 +211,30 @@ def infer_i_fractal(dF: float, validity_context: Dict[str, Any]) -> Dict[str, An
         "i_fractal": dF,
         "reason": reason,
     }
+
+
+def compare_qubit_projection(
+    bit: NeutroBit,
+    expected_qubit_state: Any,
+    gate_family: str,
+    projection_mode: str = "normalized-qubit-subspace",
+    measurement_mode: str = "statevector-projection",
+) -> Dict[str, Any]:
+    """Compare a neutrobit projection against an expected qubit-state vector."""
+    reference_projection = bit.project_to_qubit_subspace()
+    expected_vector = np.asarray(expected_qubit_state, dtype=complex).reshape(2)
+    expected_norm = np.sqrt(float(np.sum(np.abs(expected_vector) ** 2).real))
+    if np.isclose(expected_norm, 0.0):
+        raise ValueError("Expected qubit state cannot be the zero vector.")
+    normalized_expected = expected_vector / expected_norm
+    delta = reference_projection - normalized_expected
+    return {
+        "carrier_type": "neutrobit-reference",
+        "gate_family": gate_family,
+        "projection_mode": projection_mode,
+        "measurement_mode": measurement_mode,
+        "reference_projection": reference_projection,
+        "expected_qubit_state": normalized_expected,
+        "l2_distance": float(np.linalg.norm(delta)),
+        "matches": bool(np.allclose(reference_projection, normalized_expected)),
+    }
