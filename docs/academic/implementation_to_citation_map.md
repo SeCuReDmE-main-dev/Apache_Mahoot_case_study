@@ -5,7 +5,7 @@ Related issue: [apache/mahout#1372](https://github.com/apache/mahout/issues/1372
 
 ## Rule
 
-Every planned implant should be in one of three states:
+Every planned implementation should be in one of three states:
 
 1. `source-backed`
 2. `local design extension`
@@ -63,8 +63,8 @@ Anything still marked `unsupported` should not be presented as if it were ready 
 
 ### Kernel-method bridge into Mahout
 
-- Status: `tentative local design extension`
+- Status: `local design extension`
 - Grounding:
   - `MAHOUT-2200` confirms kernel-method direction exists
 - Missing:
-  - exact technical bridge remains unproven and should not be oversold
+  - exact technical bridge remains unproven and should be treated as tentative, not oversold

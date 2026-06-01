@@ -75,11 +75,11 @@ Use in this case:
 ## Official Mahout / QuMat Context
 
 - Apache Mahout  
-  **Qumat**  
+  **QuMat**  
   <https://mahout.apache.org/qumat/>
 
 - Apache Mahout  
-  **Getting Started with Qumat**  
+  **Getting Started with QuMat**  
   <https://mahout.apache.org/docs/qumat/getting-started/>
 
 - Apache JIRA  
