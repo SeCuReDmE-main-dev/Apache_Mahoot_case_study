@@ -17,6 +17,8 @@
 """Experimental local neutrosophic reference layer for QuMat study work."""
 
 from .reference import (
+    compute_df,
+    infer_i_fractal,
     NeutroBit,
     NeutroGate,
     NeutroHadamard,
@@ -24,9 +26,12 @@ from .reference import (
     NeutroPauliY,
     NeutroPauliZ,
     NeutroW,
+    normalize_df,
 )
 
 __all__ = [
+    "compute_df",
+    "infer_i_fractal",
     "NeutroBit",
     "NeutroGate",
     "NeutroHadamard",
@@ -34,4 +39,5 @@ __all__ = [
     "NeutroPauliY",
     "NeutroPauliZ",
     "NeutroW",
+    "normalize_df",
 ]

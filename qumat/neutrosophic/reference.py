@@ -17,7 +17,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 import numpy as np
 
@@ -152,3 +152,62 @@ NeutroHadamard = NeutroGate(
         dtype=complex,
     ),
 )
+
+
+def compute_df(observation_context: Dict[str, Any]) -> float:
+    """Compute the local measurable carrier before any fractal inference."""
+    local_complexity = float(observation_context["local_complexity"])
+    attractor_distance = float(observation_context.get("attractor_distance", 0.0))
+    time_gap = float(observation_context.get("time_gap", 0.0))
+    alpha = float(observation_context.get("alpha", 1.0))
+    beta = float(observation_context.get("beta", 0.0))
+    gamma = float(observation_context.get("gamma", 0.0))
+    if not np.isclose(alpha + beta + gamma, 1.0):
+        raise ValueError("alpha + beta + gamma must equal 1.")
+    return alpha * local_complexity + beta * attractor_distance + gamma * time_gap
+
+
+def normalize_df(
+    df: float,
+    dmin: float,
+    dmax: float,
+    omega: Optional[str] = None,
+    tau: Optional[str] = None,
+) -> float:
+    """Return dF, the normalized measurable carrier."""
+    del omega, tau
+    if dmax <= dmin:
+        raise ValueError("dmax must be greater than dmin.")
+    if df < dmin or df > dmax:
+        raise ValueError("df must remain inside [dmin, dmax].")
+    return (df - dmin) / (dmax - dmin)
+
+
+def infer_i_fractal(dF: float, validity_context: Dict[str, Any]) -> Dict[str, Any]:
+    """Derive i_fractal conditionally from dF and an explicit validity context."""
+    if dF < 0.0 or dF > 1.0:
+        raise ValueError("dF must remain inside [0, 1].")
+
+    valid = bool(validity_context.get("fractal_carrier_valid", False))
+    reason = validity_context.get(
+        "reason",
+        "local complexity must correspond to a valid fractal indeterminacy carrier",
+    )
+    system = validity_context.get("system", "geometry")
+
+    if not valid:
+        return {
+            "valid": False,
+            "system": system,
+            "dF": dF,
+            "i_fractal": None,
+            "reason": reason,
+        }
+
+    return {
+        "valid": True,
+        "system": system,
+        "dF": dF,
+        "i_fractal": dF,
+        "reason": reason,
+    }

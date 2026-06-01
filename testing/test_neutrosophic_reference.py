@@ -23,12 +23,15 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from qumat.neutrosophic.reference import (
+    compute_df,
+    infer_i_fractal,
     NeutroBit,
     NeutroHadamard,
     NeutroPauliX,
     NeutroPauliY,
     NeutroPauliZ,
     NeutroW,
+    normalize_df,
 )
 
 
@@ -127,3 +130,50 @@ def test_pauli_x_matches_standard_qubit_subspace_when_gamma_is_zero():
         dtype=complex,
     )
     np.testing.assert_allclose(projected, expected)
+
+
+def test_df_to_dF_to_i_fractal_chain():
+    df = compute_df(
+        {
+            "local_complexity": 0.5,
+            "attractor_distance": 0.2,
+            "time_gap": 0.1,
+            "alpha": 0.5,
+            "beta": 0.3,
+            "gamma": 0.2,
+        }
+    )
+    dF = normalize_df(df, dmin=0.0, dmax=1.0, omega="Omega", tau="tau")
+    result = infer_i_fractal(
+        dF,
+        {
+            "fractal_carrier_valid": True,
+            "system": "geometry",
+            "reason": "local complexity is accepted as a valid fractal carrier",
+        },
+    )
+
+    assert pytest.approx(df) == 0.33
+    assert pytest.approx(dF) == 0.33
+    assert result["valid"] is True
+    assert pytest.approx(result["i_fractal"]) == dF
+
+
+def test_i_fractal_is_not_primitive_when_context_is_invalid():
+    result = infer_i_fractal(
+        0.4,
+        {
+            "fractal_carrier_valid": False,
+            "system": "geometry",
+            "reason": "carrier not justified",
+        },
+    )
+    assert result["valid"] is False
+    assert result["i_fractal"] is None
+
+
+def test_normalize_df_rejects_invalid_bounds_and_out_of_range_values():
+    with pytest.raises(ValueError):
+        normalize_df(0.2, dmin=1.0, dmax=1.0)
+    with pytest.raises(ValueError):
+        normalize_df(1.2, dmin=0.0, dmax=1.0)
